@@ -18,8 +18,15 @@ A maintainer adds a label (`bug`, `enhancement`, `accepted`) and confirms the ch
 ## 3. Make the change
 
 - Fork the repository and create a branch named after the issue: `<issue number>-<short-description>`.
-- Edit the templates in the TouchOSC editor with the grid set to **8 px**.
-- Keep both templates in sync when the change applies to both consoles.
+- Edit the 3:2 templates (`*_2256x1504_modern.tosc`) in the TouchOSC editor with the grid set to **8 px**.
+- Keep the LAMPY 20 and LAMPY 40 templates in sync when the change applies to both consoles.
+- Don't edit the iPad templates. Rebuild them from the 3:2 files:
+
+  ```bash
+  python3 scripts/make_ipad.py templates/*_2256x1504_modern.tosc
+  ```
+
+  When you move a row of controls, update its position in the `ROWS` table of that script.
 - Use only OSC addresses documented in the LAMPY manual, or explain in the pull request where an undocumented address comes from.
 - Don't save show-specific names in the labels that receive names from the console.
 
