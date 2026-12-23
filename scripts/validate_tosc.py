@@ -6,13 +6,26 @@ A .tosc file is zlib-compressed XML. For every file this script checks that:
   * it decompresses and parses as XML
   * every control has a unique ID
   * every control lies inside its page
-  * every OSC message that is sent uses a /lampy/... address
+  * every OSC message that is sent or received uses a /lampy/... address
+  * names, numbers and states belong to the button they are placed on
+  * controls listening to an address the console renamed also listen to the new one
+  * no control sends or receives MIDI, and no script sends messages
+When several files are given, pages with the same tab label must be identical.
 Exits with status 1 if any check fails.
 """
 import glob
+import re
 import sys
 import zlib
 import xml.etree.ElementTree as ET
+
+
+# Addresses renamed by the console software: old -> new.
+RENAMED = {
+    "/lampy/mff/mode/name": "/lampy/mff/page/name",  # software 2.1.0
+}
+
+NUMBERED = re.compile(r"/lampy/(pbf|mff|virtual_executor)/(\d+)/")
 
 
 def prop(node, key):
@@ -34,7 +47,61 @@ def osc_path(osc):
     return "".join(p.find("value").text or "" for p in osc.find("path"))
 
 
-def check(path):
+def osc_messages(node):
+    msgs = node.find("messages")
+    return [] if msgs is None else msgs.findall("osc")
+
+
+def is_fixed(osc):
+    """True when the address is a literal, not built from control properties."""
+    return all(p.find("type").text == "CONSTANT" for p in osc.find("path"))
+
+
+def element(node):
+    """(kind, number) of the playback, MFF or executor a control belongs to."""
+    for osc in osc_messages(node):
+        m = NUMBERED.match(osc_path(osc))
+        if m:
+            return m.groups()
+    return None
+
+
+def caption(node):
+    for v in node.findall("values/value"):
+        if v.find("key").text == "text":
+            return v.find("default").text or ""
+    return ""
+
+
+def check_overlays(page):
+    """Names, numbers and state bars must match the button underneath them."""
+    errors = []
+    label = prop(page, "tabLabel").text
+    nodes = page.findall("children/node")
+    buttons = [(frame(n), element(n)) for n in nodes if n.get("type") == "BUTTON"]
+    for n in nodes:
+        if n.get("type") not in ("LABEL", "TEXT", "BOX"):
+            continue
+        x, y, w, h = frame(n)
+        cx, cy = x + w / 2, y + h / 2
+        for (bx, by, bw, bh), target in buttons:
+            if target is None or not (bx <= cx <= bx + bw and by <= cy <= by + bh):
+                continue
+            own, text = element(n), caption(n)
+            name = prop(n, "name").text
+            if own is not None and own != target:
+                errors.append(f"page '{label}': '{name}' shows {' '.join(own)} on the button of {' '.join(target)}")
+            if text.isdigit() and text != target[1]:
+                errors.append(f"page '{label}': '{name}' reads {text} on the button of {' '.join(target)}")
+    return errors
+
+
+def page_contents(page):
+    """Page as text without control IDs, to compare it between templates."""
+    return re.sub(r' ID="[^"]*"', "", ET.tostring(page, encoding="unicode"))
+
+
+def check(path, shared):
     errors = []
     try:
         root = ET.fromstring(zlib.decompress(open(path, "rb").read()))
@@ -59,16 +126,31 @@ def check(path):
             x, y, w, h = frame(n)
             if x < 0 or y < 0 or x + w > pw or y + h > ph:
                 errors.append(f"page '{label}': '{prop(n, 'name').text}' is outside the page")
+        errors += check_overlays(page)
+        first_path, contents = shared.setdefault(label, (path, page_contents(page)))
+        if contents != page_contents(page):
+            errors.append(f"page '{label}' differs from the one in {first_path}")
 
     for n in root.iter("node"):
-        msgs = n.find("messages")
-        if msgs is None:
-            continue
-        for osc in msgs.findall("osc"):
-            if osc.find("send").text == "1":
-                p = osc_path(osc)
-                if not p.startswith("/lampy/"):
-                    errors.append(f"'{prop(n, 'name').text}' sends non-LAMPY address '{p}'")
+        name = prop(n, "name").text
+        received = set()
+        for osc in osc_messages(n):
+            p = osc_path(osc)
+            if osc.find("send").text == "1" and not p.startswith("/lampy/"):
+                errors.append(f"'{name}' sends non-LAMPY address '{p}'")
+            # The pager listens to page names, not to console feedback.
+            elif is_fixed(osc) and n.get("type") != "PAGER" and not p.startswith("/lampy/"):
+                errors.append(f"'{name}' receives non-LAMPY address '{p}'")
+            if osc.find("receive").text == "1":
+                received.add(p)
+        for old, new in RENAMED.items():
+            if old in received and new not in received:
+                errors.append(f"'{name}' receives '{old}' but not its new address '{new}'")
+        if n.find("messages/midi") is not None:
+            errors.append(f"'{name}' has a MIDI message")
+        script = prop(n, "script")
+        if script is not None and re.search(r"\bsend(OSC|MIDI)\s*\(", script.text or ""):
+            errors.append(f"the script of '{name}' sends messages")
 
     print(f"{path}: {len(pages)} pages, {len(ids)} controls - {'OK' if not errors else 'FAILED'}")
     return errors
@@ -81,8 +163,9 @@ def main(args):
         print(__doc__)
         return 2
     failed = False
+    shared = {}
     for path in paths:
-        for err in check(path):
+        for err in check(path, shared):
             failed = True
             print(f"  ERROR {err}")
     return 1 if failed else 0

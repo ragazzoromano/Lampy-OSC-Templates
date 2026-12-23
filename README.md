@@ -55,6 +55,7 @@ These commands come from the LAMPY manual - OSC chapter.
 - **No Groups page** – The OSC command list in the LAMPY manual (V2.1) has no group list and no command to select a group by number, so the templates cannot show the console's groups. Groups assigned to the multi-function faders are reachable from the MFF buttons in Group mode.
 - **Selection tools** – `/lampy/programmer/select/all_none`, `even_odd` and `first_second_half` were not part of the original template.
 - **LAMPY software 2.2 feedback** – The state bars (`/lampy/pbf|mff|virtual_executor/<n>/state`) and the virtual executor pages (`/lampy/virtual_executor/page/...`) come from the TouchOSC template for LAMPY software v2.2 and are not in the V2.1 manual. On older software the bars stay hidden and the executor page buttons do nothing.
+- **MFF mode name** – LAMPY software 2.1.0 renamed `/lampy/mff/mode/name` to `/lampy/mff/page/name`, according to its release notes; the V2.1 manual still lists the old address. The labels listen to both and are coloured for Fixture/Group/Scene and for pages 1/2/3.
 - **Playback page name** – The label above the playback faders listens to `/lampy/pbf/page/name`, taken from the TouchOSC template for LAMPY software v2.2. On older console software it keeps showing *Playback Faders*.
 
 ## Changes from the original Showtec template
@@ -65,7 +66,8 @@ These commands come from the LAMPY manual - OSC chapter.
 - Rebuilt *All Faders* for full-width faders, added the *Pan/Tilt* page, and split MFF 11-30 into a LAMPY 40-only page.
 - New dark colour scheme with outlined, rounded controls.
 - Name labels wrap and shrink long names, as in the TouchOSC template for LAMPY software v2.2.
-- Fixed virtual executor 6, which showed the name of executor 5.
+- Fixed virtual executor 6, which showed the name of executor 5, on *Virtual Executors* and *COOL STUFF*.
+- Removed the MIDI notes sent by executors 1 and 2 and by the second page, and the OSC message sent at every page change. The templates only send `/lampy/...` OSC commands.
 
 ## Contributing
 
@@ -78,7 +80,7 @@ Every change to this repository starts with an issue and is delivered through a 
 5. **Open a pull request** – Use the pull request template and write `Closes #<issue number>` in the description. Add a screenshot of every page you changed.
 6. **Checks** – Two automated checks must pass:
    - *PR links an issue*: the description contains `Closes`, `Fixes` or `Resolves` followed by `#<number>`.
-   - *Validate templates*: every `.tosc` file opens, has unique control IDs, keeps all controls inside their pages and only sends `/lampy/...` addresses.
+   - *Validate templates*: every `.tosc` file opens, has unique control IDs, keeps all controls inside their pages, only uses `/lampy/...` addresses and no MIDI, and shows every name on the button it belongs to. Pages shared by both templates must be identical.
 7. **Review and merge** – A maintainer reviews the pull request. Merging it closes the linked issue automatically.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
