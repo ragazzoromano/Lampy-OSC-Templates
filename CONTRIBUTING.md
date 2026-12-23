@@ -29,6 +29,8 @@ A maintainer adds a label (`bug`, `enhancement`, `accepted`) and confirms the ch
   When you move a row of controls, update its position in the `ROWS` table of that script.
 - Use only OSC addresses documented in the LAMPY manual, or explain in the pull request where an undocumented address comes from.
 - Don't save show-specific names in the labels that receive names from the console.
+- Send messages from the controls, not from scripts. Only the document script sends some, to keep the console connected.
+- The script of a fader changes the colour of its numbers. When you rename a number, update the `NUMBERS` list of its fader.
 
 You can run the same validation as the CI locally:
 
