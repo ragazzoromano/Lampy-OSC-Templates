@@ -7,10 +7,12 @@ A .tosc file is zlib-compressed XML. For every file this script checks that:
   * every control has a unique ID
   * every control lies inside its page
   * every OSC message that is sent or received uses a /lampy/... address
-  * names, numbers and states belong to the button they are placed on
+  * names, numbers, states, percentages and lamps belong to the button or fader
+    they are shown on
   * controls listening to an address the console renamed also listen to the new one
   * no control sends or receives MIDI, and no script sends messages
-When several files are given, pages with the same tab label must be identical.
+When several files are given, pages with the same tab label must be identical in
+all files of the same size.
 Exits with status 1 if any check fails.
 """
 import glob
@@ -25,7 +27,11 @@ RENAMED = {
     "/lampy/mff/mode/name": "/lampy/mff/page/name",  # software 2.1.0
 }
 
-NUMBERED = re.compile(r"/lampy/(pbf|mff|virtual_executor)/(\d+)/")
+# Height of the row above a fader that holds its number, state and percentage.
+ROW_ABOVE = 56
+
+# A numbered playback, MFF or executor, or a programmer button with a lamp.
+ELEMENT = re.compile(r"/lampy/(?:(pbf|mff|virtual_executor)/(\d+)/|(programmer)/(\w+)/(?:btn|led)$)")
 
 
 def prop(node, key):
@@ -58,12 +64,16 @@ def is_fixed(osc):
 
 
 def element(node):
-    """(kind, number) of the playback, MFF or executor a control belongs to."""
+    """(kind, number or name) of the console element a control belongs to."""
     for osc in osc_messages(node):
-        m = NUMBERED.match(osc_path(osc))
+        m = ELEMENT.match(osc_path(osc))
         if m:
-            return m.groups()
+            return tuple(g for g in m.groups() if g)
     return None
+
+
+def is_indicator(node):
+    return node.get("type") == "BUTTON" and prop(node, "interactive").text == "0"
 
 
 def caption(node):
@@ -74,25 +84,36 @@ def caption(node):
 
 
 def check_overlays(page):
-    """Names, numbers and state bars must match the button underneath them."""
+    """Everything shown on a button or fader must belong to it."""
     errors = []
     label = prop(page, "tabLabel").text
     nodes = page.findall("children/node")
-    buttons = [(frame(n), element(n)) for n in nodes if n.get("type") == "BUTTON"]
+    targets = []
     for n in nodes:
-        if n.get("type") not in ("LABEL", "TEXT", "BOX"):
+        if n.get("type") == "BUTTON":
+            targets.append((n, frame(n), element(n)))
+        elif n.get("type") == "FADER":
+            # The number, state and percentage of a fader sit in the row above it.
+            x, y, w, h = frame(n)
+            targets.append((n, [x, y - ROW_ABOVE, w, h + ROW_ABOVE], element(n)))
+    for n in nodes:
+        # Buttons that cannot be touched are used as state indicators.
+        if n.get("type") not in ("LABEL", "TEXT", "BOX") and not is_indicator(n):
             continue
         x, y, w, h = frame(n)
         cx, cy = x + w / 2, y + h / 2
-        for (bx, by, bw, bh), target in buttons:
-            if target is None or not (bx <= cx <= bx + bw and by <= cy <= by + bh):
+        for node, (tx, ty, tw, th), target in targets:
+            if node is n or target is None or not (tx <= cx <= tx + tw and ty <= cy <= ty + th):
                 continue
             own, text = element(n), caption(n)
             name = prop(n, "name").text
             if own is not None and own != target:
-                errors.append(f"page '{label}': '{name}' shows {' '.join(own)} on the button of {' '.join(target)}")
+                errors.append(f"page '{label}': '{name}' shows {' '.join(own)} on {' '.join(target)}")
             if text.isdigit() and text != target[1]:
-                errors.append(f"page '{label}': '{name}' reads {text} on the button of {' '.join(target)}")
+                errors.append(f"page '{label}': '{name}' reads {text} on {' '.join(target)}")
+            # The script of a fader writes to the label named after it.
+            if name.startswith("pct_") and name[4:] != prop(node, "name").text:
+                errors.append(f"page '{label}': '{name}' is shown on {' '.join(target)}")
     return errors
 
 
@@ -113,6 +134,7 @@ def check(path, shared):
     if dupes:
         errors.append(f"{len(dupes)} duplicate control IDs")
 
+    size = tuple(frame(root.find("node"))[2:])
     pager = root.find("node/children/node")
     if pager is None or pager.get("type") != "PAGER":
         errors.append("no pager found under the root group")
@@ -127,7 +149,7 @@ def check(path, shared):
             if x < 0 or y < 0 or x + w > pw or y + h > ph:
                 errors.append(f"page '{label}': '{prop(n, 'name').text}' is outside the page")
         errors += check_overlays(page)
-        first_path, contents = shared.setdefault(label, (path, page_contents(page)))
+        first_path, contents = shared.setdefault((size, label), (path, page_contents(page)))
         if contents != page_contents(page):
             errors.append(f"page '{label}' differs from the one in {first_path}")
 

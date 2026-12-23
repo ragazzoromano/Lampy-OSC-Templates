@@ -10,7 +10,9 @@ body:
       multiple: true
       options:
         - Lampy20_OSC_2256x1504_modern.tosc
+        - Lampy20_OSC_iPad_2256x1692_modern.tosc
         - Lampy40_OSC_2256x1504_modern.tosc
+        - Lampy40_OSC_iPad_2256x1692_modern.tosc
         - New template
     validations:
       required: true
