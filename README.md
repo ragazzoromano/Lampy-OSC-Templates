@@ -20,10 +20,10 @@ All files share the same design, grid and OSC commands. The LAMPY 40 files have 
 ### Pages
 
 - **All Faders** – Multi-function faders 1-10 and playback faders 1-10, each with its flash button and name. Above every fader are its number, on the colour of its state, and its position as a percentage. Prev Page and Next Page for the playback faders sit above them, with the playback page name in between. The right column holds MFF Mode with the current mode name, the Master fader, Back, Pause and Go.
-- **MFF 11-30** *(LAMPY 40 only)* – Multi-function faders 11-20 and 21-30 with flash buttons, names, percentages and MFF Mode with the current mode name.
+- **MFF 11-30** *(LAMPY 40 only)* – Multi-function faders 11-20 and 21-30, in the same columns and with the same details as faders 1-10 on *All Faders*, and MFF Mode with the current mode name.
 - **Virtual Executors** – The 40 virtual executors with their numbers, states and names, Prev Page, Template and Next Page with the executor page name, Chase Speed, Grand Master with a red blackout button, Global FX Speed and Global FX Size.
-- **Programmer** – Blind, Highlight, fixture Previous/Next, All/None, Even/Odd, 1st/2nd Half, the console command line with its error LED, the 4 encoders, programmer keys (Record, Edit, Delete, attribute groups, Magic, Home, Fader Mode with the current mode name, Shift, Fan, Clear), MFF buttons 1-10 and playback buttons 1-10 with Prev Page, Next Page and the playback page name.
-- **COOL STUFF** – The original Showtec page with a pan/tilt pad and 16 executors.
+- **Programmer** – Blind, Highlight, fixture Previous/Next, All/None, Even/Odd, 1st/2nd Half, the console command line, the 4 encoders with their push buttons, programmer keys (Record, Edit, Delete, attribute groups, Magic, Home, Fader Mode with the current mode name, Shift, Fan, Clear), MFF buttons 1-10 (green) and playback buttons 1-10 (red) with Prev Page, Next Page and the playback page name. The name and value of each encoder are above it. The command line turns red on an error, and Blind, Highlight, Fan and Clear light up while the console reports their LED as on.
+- **COOL STUFF** – The original Showtec page: a pan/tilt pad with Record, Highlight, Previous, Next and Clear beside it, and virtual executors 1-16 with their numbers, states and names.
 - **Pan/Tilt** – A full-screen XY pad (`/lampy/programmer/pan_tilt`) for follow-spot style tracking of the selected moving heads.
 
 ![MFF 11-30 page – LAMPY 40 template](docs/images/lampy40-mff-11-30.png)
@@ -48,7 +48,7 @@ All files share the same design, grid and OSC commands. The LAMPY 40 files have 
 4. **Load the template** – Open the `.tosc` file for your console and screen and press Play.
 5. **Test** – Move a fader and check *Last received command* on the console's OSC page.
 
-Name labels (playbacks, MFFs, executors, encoder texts) stay empty until the console sends its feedback to TouchOSC. Long playback, MFF and executor names wrap onto several lines, and the text gets smaller until the whole name fits the button. On *All Faders* and *Virtual Executors* the number of each playback, MFF and executor sits on the colour of its state: green running, yellow fading out, orange paused, dark gray released. The other pages show the state in a bar at the bottom of the button.
+Name labels (playbacks, MFFs, executors, encoder texts) stay empty until the console sends its feedback to TouchOSC. Long playback, MFF and executor names wrap onto several lines, and the text gets smaller until the whole name fits the button. The number of each playback, MFF and executor sits on the colour of its state: green running, yellow fading out, orange paused, dark gray released.
 
 ## Known limitations
 
@@ -56,7 +56,7 @@ These commands come from the LAMPY manual - OSC chapter.
 
 - **No Groups page** – The OSC command list in the LAMPY manual (V2.1) has no group list and no command to select a group by number, so the templates cannot show the console's groups. Groups assigned to the multi-function faders are reachable from the MFF buttons in Group mode.
 - **Selection tools** – `/lampy/programmer/select/all_none`, `even_odd` and `first_second_half` were not part of the original template.
-- **LAMPY software 2.2 feedback** – The states (`/lampy/pbf|mff|virtual_executor/<n>/state`) and the virtual executor pages (`/lampy/virtual_executor/page/...`) come from the TouchOSC template for LAMPY software v2.2 and are not in the V2.1 manual. On older software the numbers stay dark gray, the bars stay hidden and the executor page buttons do nothing.
+- **LAMPY software 2.2 feedback** – The states (`/lampy/pbf|mff|virtual_executor/<n>/state`) and the virtual executor pages (`/lampy/virtual_executor/page/...`) come from the TouchOSC template for LAMPY software v2.2 and are not in the V2.1 manual. On older software the numbers stay dark gray and the executor page buttons do nothing.
 - **MFF mode name** – LAMPY software 2.1.0 renamed `/lampy/mff/mode/name` to `/lampy/mff/page/name`, according to its release notes; the V2.1 manual still lists the old address. The labels listen to both and are coloured for Fixture/Group/Scene and for pages 1/2/3.
 - **Playback page name** – The label above the playback faders listens to `/lampy/pbf/page/name`, taken from the TouchOSC template for LAMPY software v2.2. On older console software it keeps showing *Playback Faders*.
 
@@ -68,7 +68,7 @@ These commands come from the LAMPY manual - OSC chapter.
 - Rebuilt *All Faders* for full-width faders, added the *Pan/Tilt* page, and split MFF 11-30 into a LAMPY 40-only page.
 - New dark colour scheme with outlined, rounded controls.
 - Name labels wrap and shrink long names, as in the TouchOSC template for LAMPY software v2.2.
-- Made *All Faders* and *Virtual Executors* easier to use by touch: larger page tabs, buttons and names, space between all controls, a longer Master fader and a red blackout button away from the Grand Master fader.
+- Made every page easier to use by touch: larger page tabs, buttons and names, space between all controls, a longer Master fader, a red blackout button away from the Grand Master fader, and larger encoder push buttons that no longer overlap the encoders.
 - Fixed virtual executor 6, which showed the name of executor 5, on *Virtual Executors* and *COOL STUFF*.
 - Removed the MIDI notes sent by executors 1 and 2 and by the second page, and the OSC message sent at every page change. The templates only send `/lampy/...` OSC commands.
 
@@ -83,7 +83,7 @@ Every change to this repository starts with an issue and is delivered through a 
 5. **Open a pull request** – Use the pull request template and write `Closes #<issue number>` in the description. Add a screenshot of every page you changed.
 6. **Checks** – Two automated checks must pass:
    - *PR links an issue*: the description contains `Closes`, `Fixes` or `Resolves` followed by `#<number>`.
-   - *Validate templates*: every `.tosc` file opens, has unique control IDs, keeps all controls inside their pages, only uses `/lampy/...` addresses and no MIDI, and shows every name, number and state on the control it belongs to. Pages shared by the LAMPY 20 and LAMPY 40 files must be identical.
+   - *Validate templates*: every `.tosc` file opens, has unique control IDs, keeps all controls inside their pages, only uses `/lampy/...` addresses and no MIDI, and shows every name, number, state, percentage and lamp on the control it belongs to. Pages shared by the LAMPY 20 and LAMPY 40 files must be identical.
 7. **Review and merge** – A maintainer reviews the pull request. Merging it closes the linked issue automatically.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for details.

@@ -22,8 +22,8 @@ GRID = 8
 
 # Vertical position on the 3:2 page -> position on the 4:3 page, for the edges
 # of every row. Positions in between are interpolated and moved to the 8 px grid.
-# Each entry applies to the controls that start left of the given x. Pages that
-# are not listed keep their positions and leave the extra height empty.
+# Each entry applies to the controls that start left of the given x. A page that
+# is not listed keeps its positions and leaves the extra height empty.
 ROWS = {
     "All Faders": [
         (2048, {16: 16, 64: 64, 72: 72, 568: 616, 584: 632, 680: 744, 696: 768, 776: 872,
@@ -33,9 +33,9 @@ ROWS = {
                 992: 1088, 1080: 1192, 1096: 1208, 1184: 1312, 1224: 1352, 1408: 1568}),
     ],
     "MFF 11-30": [
-        (2088, {56: 56, 600: 680, 608: 688, 712: 792, 728: 808, 768: 848, 776: 856,
-                1304: 1464, 1312: 1472, 1416: 1576}),
-        (2256, {}),  # MFF mode
+        (2048, {16: 16, 64: 64, 72: 72, 584: 648, 600: 664, 696: 776, 728: 808, 776: 856,
+                784: 864, 1296: 1440, 1312: 1456, 1408: 1568}),
+        (2256, {72: 72, 176: 208}),  # MFF mode
     ],
     "Virtual Executors": [
         (1616, {16: 16, 96: 120, 112: 144, 352: 416, 376: 432, 616: 704, 640: 720,
@@ -45,7 +45,18 @@ ROWS = {
                 552: 624, 688: 776, 696: 784, 728: 800, 784: 856, 920: 1008, 944: 1040,
                 1080: 1192, 1104: 1224, 1240: 1376, 1264: 1408, 1400: 1560, 1408: 1568}),
     ],
-    "Pan/Tilt": [(2256, {1424: HEIGHT - TAB_BAR})],
+    "Programmer": [
+        # The encoders are round, so their height stays the same.
+        (2256, {16: 16, 104: 120, 120: 136, 176: 200, 192: 216, 240: 272, 248: 280,
+                408: 440, 640: 672, 664: 696, 808: 856, 824: 872, 968: 1032, 1000: 1064,
+                1144: 1248, 1160: 1264, 1248: 1368, 1264: 1384, 1408: 1568}),
+    ],
+    "COOL STUFF": [
+        (2256, {48: 48, 216: 232, 256: 288, 424: 472, 440: 488, 608: 672, 624: 688,
+                792: 872, 832: 928, 1000: 1112, 1024: 1136, 1208: 1344, 1224: 1360,
+                1408: 1568}),
+    ],
+    "Pan/Tilt": [(2256, {48: 48, 1408: 1568})],
 }
 
 

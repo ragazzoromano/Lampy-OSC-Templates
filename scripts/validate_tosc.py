@@ -7,7 +7,8 @@ A .tosc file is zlib-compressed XML. For every file this script checks that:
   * every control has a unique ID
   * every control lies inside its page
   * every OSC message that is sent or received uses a /lampy/... address
-  * names, numbers and states belong to the button or fader they are shown on
+  * names, numbers, states, percentages and lamps belong to the button or fader
+    they are shown on
   * controls listening to an address the console renamed also listen to the new one
   * no control sends or receives MIDI, and no script sends messages
 When several files are given, pages with the same tab label must be identical in
@@ -29,7 +30,8 @@ RENAMED = {
 # Height of the row above a fader that holds its number, state and percentage.
 ROW_ABOVE = 56
 
-NUMBERED = re.compile(r"/lampy/(pbf|mff|virtual_executor)/(\d+)/")
+# A numbered playback, MFF or executor, or a programmer button with a lamp.
+ELEMENT = re.compile(r"/lampy/(?:(pbf|mff|virtual_executor)/(\d+)/|(programmer)/(\w+)/(?:btn|led)$)")
 
 
 def prop(node, key):
@@ -62,11 +64,11 @@ def is_fixed(osc):
 
 
 def element(node):
-    """(kind, number) of the playback, MFF or executor a control belongs to."""
+    """(kind, number or name) of the console element a control belongs to."""
     for osc in osc_messages(node):
-        m = NUMBERED.match(osc_path(osc))
+        m = ELEMENT.match(osc_path(osc))
         if m:
-            return m.groups()
+            return tuple(g for g in m.groups() if g)
     return None
 
 
@@ -82,7 +84,7 @@ def caption(node):
 
 
 def check_overlays(page):
-    """Names, numbers and states must match the button or fader they are shown on."""
+    """Everything shown on a button or fader must belong to it."""
     errors = []
     label = prop(page, "tabLabel").text
     nodes = page.findall("children/node")
@@ -109,6 +111,9 @@ def check_overlays(page):
                 errors.append(f"page '{label}': '{name}' shows {' '.join(own)} on {' '.join(target)}")
             if text.isdigit() and text != target[1]:
                 errors.append(f"page '{label}': '{name}' reads {text} on {' '.join(target)}")
+            # The script of a fader writes to the label named after it.
+            if name.startswith("pct_") and name[4:] != prop(node, "name").text:
+                errors.append(f"page '{label}': '{name}' is shown on {' '.join(target)}")
     return errors
 
 
