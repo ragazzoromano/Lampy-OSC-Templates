@@ -23,7 +23,7 @@ All files share the same design, grid and OSC commands. The LAMPY 40 files have 
 - **MFF 11-30** *(LAMPY 40 only)* – Multi-function faders 11-20 and 21-30, in the same columns and with the same details as faders 1-10 on *All Faders*, MFF Mode with the current mode name, and Sync.
 - **Virtual Executors** – The 40 virtual executors with their numbers, states and names, Prev Page, Sync, Template and Next Page with the executor page name, Chase Speed, Grand Master with a red blackout button, Global FX Speed and Global FX Size.
 - **Programmer** – Blind, Highlight, fixture Previous/Next, All/None, Even/Odd, 1st/2nd Half, the console command line, the 4 encoders with their push buttons, programmer keys (Record, Edit, Delete, attribute groups, Magic, Home, Fader Mode with the current mode name, Shift, Fan, Clear), MFF buttons 1-10 (green) and playback buttons 1-10 (red) with Prev Page, Next Page, Sync and the playback page name. The name and value of each encoder are above it. The command line turns red on an error, and Blind, Highlight, Fan and Clear light up while the console reports their LED as on.
-- **COOL STUFF** – The original Showtec page: a pan/tilt pad with Record, Highlight, Previous, Next and Clear beside it, and virtual executors 1-16 with their numbers, states and names.
+- **COOL STUFF** – The original Showtec page: a pan/tilt pad with Record, Highlight, Previous, Next, Clear and Sync beside it, and virtual executors 1-16 with their numbers, states and names.
 - **Pan/Tilt** – A full-screen XY pad (`/lampy/programmer/pan_tilt`) for follow-spot style tracking of the selected moving heads.
 
 ![MFF 11-30 page – LAMPY 40 template](docs/images/lampy40-mff-11-30.png)
@@ -60,6 +60,8 @@ The templates send three messages by themselves, so that the console knows they 
 
 If a fader or a name still differs from the console, press **Sync**. It sends the same `/lampy/sync` command.
 
+The percentage of the Master and the name of the MFF page read `?` until the console sends them. If a Sync does not bring them, they appear as soon as they change on the console.
+
 > The V2.1 manual lists `/lampy/sync` as a button of the remote but does not describe it. Try the template on your console before a show.
 
 ### Colours of the numbers
@@ -81,7 +83,8 @@ These commands come from the LAMPY manual - OSC chapter.
 - **No Groups page** – The OSC command list in the LAMPY manual (V2.1) has no group list and no command to select a group by number, so the templates cannot show the console's groups. Groups assigned to the multi-function faders are reachable from the MFF buttons in Group mode.
 - **Selection tools** – `/lampy/programmer/select/all_none`, `even_odd` and `first_second_half` were not part of the original template.
 - **LAMPY software 2.2 feedback** – The states (`/lampy/pbf|mff|virtual_executor/<n>/state`) and the virtual executor pages (`/lampy/virtual_executor/page/...`) come from the TouchOSC template for LAMPY software v2.2 and are not in the V2.1 manual. On older software the numbers only show the position of the faders, those of the executors stay dark gray, and the executor page buttons do nothing.
-- **MFF mode name** – LAMPY software 2.1.0 renamed `/lampy/mff/mode/name` to `/lampy/mff/page/name`, according to its release notes; the V2.1 manual still lists the old address. The labels listen to both and are coloured for Fixture/Group/Scene and for pages 1/2/3.
+- **MFF mode name** – LAMPY software 2.1.0 renamed `/lampy/mff/mode/name` to `/lampy/mff/page/name`, according to its release notes; the V2.1 manual still lists the old address. The labels listen to both, to `/lampy/mff/mode` as in the Showtec template, and to `/lampy/mff/page`. They are coloured for Fixture/Group/Scene and for pages 1/2/3.
+- **Master fader** – `/lampy/pbf/master` comes from the Showtec template and is not in the V2.1 manual. The fader also follows `/lampy/pbf/master/value` and `/lampy/master/value`, the address in Showtec's 2022 template.
 - **Playback page name** – The label above the playback faders listens to `/lampy/pbf/page/name`, taken from the TouchOSC template for LAMPY software v2.2. On older console software it keeps showing *Playback Faders*.
 
 ## Changes from the original Showtec template
